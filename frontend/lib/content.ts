@@ -71,10 +71,10 @@ export const quickLinks = [
 ] as const;
 
 export const stats = [
-  { value: 9, label: "Years of experience" },
-  { value: 16, label: "Type of pumps products we manufacture" },
-  { value: 1800, label: "Orders executed till date" },
-  { value: 4500, label: "Pumps produced till date" },
+  { value: 15, label: "Years of experience" },
+  { value: 9, label: "Type of pumps products we manufacture" },
+  { value: 4000, label: "Orders executed till date" },
+  { value: 8500, label: "Pumps produced till date" },
 ] as const;
 
 export const whoWeAre =

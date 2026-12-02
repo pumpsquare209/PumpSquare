@@ -10,7 +10,9 @@ export const contactInfo = {
     mapUrl: "https://www.google.com/maps/search/?api=1&query=Vithal+Udyog+Nagar%2C+GIDC+Estate%2C+Anand%2C+Gujarat+388121%2C+India"
   },
   phones: [
+    { label: "+91 93272 64812", href: "tel:+919327264812" },
     { label: "+91 93272 64813", href: "tel:+919327264813" },
+    { label: "+91 9723422246", href: "tel:+919723422246" },
     { label: "+91 80000 78677", href: "tel:+918000078677" }
   ],
   emails: {
