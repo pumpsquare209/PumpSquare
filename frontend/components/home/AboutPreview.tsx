@@ -2,6 +2,7 @@ import Reveal from "@/components/ui/Reveal";
 import SectionHeading, {
   ReadMoreLink,
 } from "@/components/ui/SectionHeading";
+import Pump3DViewerWrapper from "@/components/home/Pump3DViewerWrapper";
 import { whoWeAre } from "@/lib/content";
 
 export default function AboutPreview() {
@@ -26,11 +27,7 @@ export default function AboutPreview() {
               aria-hidden="true"
               className="absolute -left-4 -top-4 hidden h-24 w-24 border-l-4 border-t-4 border-accent sm:block"
             />
-            <img
-              src="/images/About_Img.png"
-              alt="Pumpsquare Systems LLP"
-              className="w-full h-auto rounded-xl border border-line shadow-lg shadow-primary/5 object-cover"
-            />
+            <Pump3DViewerWrapper />
 
             <div className="mt-6 flex items-start gap-4 rounded-xl border border-line bg-white p-5 shadow-lg shadow-primary/5 sm:mt-8 sm:max-w-xs">
               <span aria-hidden="true" className="mt-1 h-10 w-1 shrink-0 rounded-full bg-accent" />

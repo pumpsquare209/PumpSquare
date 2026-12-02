@@ -4,7 +4,7 @@ import { RotateCcw } from "lucide-react";
 import * as THREE from "three";
 import { OptimizedCanvas } from "../three/OptimizedCanvas";
 
-const DESKTOP_MODEL_PATH = "/models/homelastsection.glb";
+const DESKTOP_MODEL_PATH = "/models/homelastsection-optimized.glb";
 const MOBILE_MODEL_PATH = "/models/homelastsection-mobile-test.glb";
 const FALLBACK_IMAGE = "/images/pumpsquare-pump-clean.png";
 
