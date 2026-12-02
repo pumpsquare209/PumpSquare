@@ -20,7 +20,7 @@ interface Pump3DViewerProps {
 
 export default function Pump3DViewer({
   showLabels = true,
-  autoRotateSpeed = 1.2,
+  autoRotateSpeed = 10,
   className = "",
   style,
 }: Pump3DViewerProps) {

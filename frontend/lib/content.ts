@@ -30,8 +30,13 @@ export const footerContact = {
     "GIDC Estate, Via Anand,",
     "V.U. Nagar, Gujarat, 388121, India",
   ],
-  phone: { label: "+91 93272 64813", href: "tel:+919327264813" },
-  email: "response@pdpumpindia.com",
+  phones: [
+    { label: "+91 93272 64812", href: "tel:+919327264812" },
+    { label: "+91 93272 64813", href: "tel:+919327264813" },
+    { label: "+91 97234 22246", href: "tel:+919723422246" },
+    { label: "+91 80000 78677", href: "tel:+918000078677" },
+  ],
+  email: "info@pumpsquare.com",
 } as const;
 
 export const navLinks = [

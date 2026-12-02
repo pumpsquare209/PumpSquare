@@ -49,7 +49,7 @@ export default function EquipmentSection() {
             <Reveal delay={120} className="relative">
               <Pump3DViewerWrapper
                 showLabels={false}
-                autoRotateSpeed={0.8}
+                autoRotateSpeed={10}
                 // @ts-expect-error - dynamic component props not fully inferred
                 className="rounded-[24px] border border-line bg-white shadow-[0_4px_24px_rgba(0,0,0,0.04)]"
               />

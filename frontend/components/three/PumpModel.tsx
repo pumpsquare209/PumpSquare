@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useRef, useEffect, Suspense } from "react";
+import { useRef, useLayoutEffect, Suspense, useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { useModelPath } from "./useDeviceCapability";
@@ -11,42 +12,32 @@ const METALLIC_SILVER = 0xbfc9d4;
 const LIGHT_BLUE_HIGHLIGHT = 0x4da8da;
 
 function createPumpMaterials() {
-  const mainBodyMaterial = new THREE.MeshStandardMaterial({
-    color: INDUSTRIAL_BLUE,
-    metalness: 0.75,
-    roughness: 0.3,
-  });
-
-  const darkBlueMaterial = new THREE.MeshStandardMaterial({
-    color: DARK_BLUE,
-    metalness: 0.7,
-    roughness: 0.35,
-  });
-
-  const metallicMaterial = new THREE.MeshStandardMaterial({
-    color: METALLIC_SILVER,
-    metalness: 0.95,
-    roughness: 0.15,
-  });
-
-  const shaftMaterial = new THREE.MeshStandardMaterial({
-    color: 0xc8d0d8,
-    metalness: 0.9,
-    roughness: 0.2,
-  });
-
-  const highlightMaterial = new THREE.MeshStandardMaterial({
-    color: LIGHT_BLUE_HIGHLIGHT,
-    metalness: 0.5,
-    roughness: 0.3,
-  });
-
   return {
-    mainBody: mainBodyMaterial,
-    darkBlue: darkBlueMaterial,
-    metallic: metallicMaterial,
-    shaft: shaftMaterial,
-    highlight: highlightMaterial,
+    mainBody: new THREE.MeshStandardMaterial({
+      color: INDUSTRIAL_BLUE,
+      metalness: 0.75,
+      roughness: 0.3,
+    }),
+    darkBlue: new THREE.MeshStandardMaterial({
+      color: DARK_BLUE,
+      metalness: 0.7,
+      roughness: 0.35,
+    }),
+    metallic: new THREE.MeshStandardMaterial({
+      color: METALLIC_SILVER,
+      metalness: 0.95,
+      roughness: 0.15,
+    }),
+    shaft: new THREE.MeshStandardMaterial({
+      color: 0xc8d0d8,
+      metalness: 0.9,
+      roughness: 0.2,
+    }),
+    highlight: new THREE.MeshStandardMaterial({
+      color: LIGHT_BLUE_HIGHLIGHT,
+      metalness: 0.5,
+      roughness: 0.3,
+    }),
   };
 }
 
@@ -58,42 +49,82 @@ export interface PumpModelProps {
   defaultModelScale: number;
   onLoad?: () => void;
   onError?: (error: Error) => void;
+  onModelBox?: (box: THREE.Box3) => void;
 }
 
 function PumpModelInner({
   desktopModelPath,
   mobileModelPath,
   tabletModelPath,
-  defaultCameraPosition,
   defaultModelScale,
   onLoad,
   onError,
+  onModelBox,
 }: PumpModelProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const modelPath = useModelPath(desktopModelPath, mobileModelPath, tabletModelPath);
+
+  const callbacksRef = useRef({
+    onLoad,
+    onError,
+    onModelBox,
+  });
+
+  useLayoutEffect(() => {
+    callbacksRef.current = {
+      onLoad,
+      onError,
+      onModelBox,
+    };
+  }, [onLoad, onError, onModelBox]);
+
+  const modelPath = useModelPath(
+    desktopModelPath,
+    mobileModelPath,
+    tabletModelPath
+  );
+
   const { scene } = useGLTF(modelPath);
-  const materialsRef = useRef<ReturnType<typeof createPumpMaterials> | null>(null);
 
-  useEffect(() => {
-    if (!groupRef.current || !scene) {
-      return;
-    }
+  // Avoid modifying the cached GLTF scene.
+  const model = useMemo(() => scene.clone(true), [scene]);
 
-    const currentGroup = groupRef.current;
+  useLayoutEffect(() => {
+    const group = groupRef.current;
 
-    scene.scale.setScalar(1);
-    const box = new THREE.Box3().setFromObject(scene);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
+    if (!group || !model) return;
 
-    if (!materialsRef.current) {
-      materialsRef.current = createPumpMaterials();
-    }
+    const materials = createPumpMaterials();
 
-    const mats = materialsRef.current;
+    try {
+      model.scale.setScalar(1);
+      model.position.set(0, 0, 0);
+      model.rotation.set(0, 0, 0);
 
-    scene.traverse((child) => {
-      if (child instanceof THREE.Mesh) {
+      model.updateMatrixWorld(true);
+
+      const localBox = new THREE.Box3().setFromObject(model);
+      const localSize = localBox.getSize(new THREE.Vector3());
+      const localCenter = localBox.getCenter(new THREE.Vector3());
+
+      const maxDim = Math.max(
+        localSize.x,
+        localSize.y,
+        localSize.z
+      );
+
+      if (localBox.isEmpty() || !Number.isFinite(maxDim) || maxDim <= 0) {
+        throw new Error("Invalid pump model dimensions");
+      }
+
+      const scale = defaultModelScale / maxDim;
+
+      // Correct scaling and centring.
+      model.scale.setScalar(scale);
+      model.position.copy(localCenter).multiplyScalar(-scale);
+
+      model.traverse((child) => {
+        if (!(child instanceof THREE.Mesh)) return;
+
         const name = (child.name || "").toLowerCase();
 
         if (
@@ -104,7 +135,7 @@ function PumpModelInner({
           name.includes("washer") ||
           name.includes("rivet")
         ) {
-          child.material = mats.metallic;
+          child.material = materials.metallic;
         } else if (
           name.includes("shaft") ||
           name.includes("flange") ||
@@ -112,7 +143,7 @@ function PumpModelInner({
           name.includes("bearing") ||
           name.includes("seal")
         ) {
-          child.material = mats.shaft;
+          child.material = materials.shaft;
         } else if (
           name.includes("base") ||
           name.includes("foot") ||
@@ -121,7 +152,7 @@ function PumpModelInner({
           name.includes("bracket") ||
           name.includes("support")
         ) {
-          child.material = mats.darkBlue;
+          child.material = materials.darkBlue;
         } else if (
           name.includes("highlight") ||
           name.includes("trim") ||
@@ -130,67 +161,50 @@ function PumpModelInner({
           name.includes("ring") ||
           name.includes("groove")
         ) {
-          child.material = mats.highlight;
+          child.material = materials.highlight;
         } else {
-          child.material = mats.mainBody;
+          child.material = materials.mainBody;
         }
 
         child.castShadow = true;
         child.receiveShadow = true;
-      }
-    });
+      });
 
-    scene.position.sub(center);
+      group.add(model);
+      group.updateWorldMatrix(true, true);
 
-    const maxDim = Math.max(size.x, size.y, size.z);
-    const scale = defaultModelScale / maxDim;
-    scene.scale.setScalar(scale);
+      // Report bounds after all transformations.
+      const worldBox = new THREE.Box3().setFromObject(model);
 
-    currentGroup.add(scene);
-    onLoad?.();
+      callbacksRef.current.onModelBox?.(worldBox);
+      callbacksRef.current.onLoad?.();
+
+    } catch (error) {
+      callbacksRef.current.onError?.(
+        error instanceof Error
+          ? error
+          : new Error("Unable to initialize pump model")
+      );
+    }
 
     return () => {
-      currentGroup.remove(scene);
-      scene.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          obj.geometry?.dispose();
-          if (Array.isArray(obj.material)) {
-            obj.material.forEach((m) => m.dispose());
-          } else {
-            obj.material?.dispose();
-          }
-        }
+      group.remove(model);
+
+      // Dispose only locally created materials.
+      // GLTF geometry is cached and must not be disposed here.
+      Object.values(materials).forEach((material) => {
+        material.dispose();
       });
-      if (materialsRef.current) {
-        Object.values(materialsRef.current).forEach((m) => m.dispose());
-        materialsRef.current = null;
-      }
     };
-  }, [scene, onLoad, defaultModelScale]);
+  }, [model, defaultModelScale]);
 
   return <group ref={groupRef} />;
 }
 
-export function PumpModel({
-  desktopModelPath,
-  mobileModelPath,
-  tabletModelPath,
-  defaultCameraPosition,
-  defaultModelScale,
-  onLoad,
-  onError,
-}: PumpModelProps) {
+export function PumpModel(props: PumpModelProps) {
   return (
     <Suspense fallback={null}>
-      <PumpModelInner
-        desktopModelPath={desktopModelPath}
-        mobileModelPath={mobileModelPath}
-        tabletModelPath={tabletModelPath}
-        defaultCameraPosition={defaultCameraPosition}
-        defaultModelScale={defaultModelScale}
-        onLoad={onLoad}
-        onError={onError}
-      />
+      <PumpModelInner {...props} />
     </Suspense>
   );
 }

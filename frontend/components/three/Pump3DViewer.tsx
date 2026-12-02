@@ -8,7 +8,7 @@ const DESKTOP_MODEL_PATH = "/models/homelastsection.glb";
 const MOBILE_MODEL_PATH = "/models/homelastsection-mobile-test.glb";
 const FALLBACK_IMAGE = "/images/Industrial_Blue_Pump_Assembly-removebg-preview.png";
 
-const DEFAULT_CAMERA_POSITION = new THREE.Vector3(0, 0.1, 3.5);
+const DEFAULT_CAMERA_POSITION = new THREE.Vector3(4, 1.2, 7);
 const DEFAULT_MODEL_SCALE = 2.2;
 
 interface Pump3DViewerProps {
@@ -16,7 +16,7 @@ interface Pump3DViewerProps {
   autoRotateSpeed?: number;
 }
 
-export default function Pump3DViewer({ showLabels = true, autoRotateSpeed = 1.2 }: Pump3DViewerProps) {
+export default function Pump3DViewer({ showLabels = true, autoRotateSpeed = -15.0 }: Pump3DViewerProps) {
   return (
     <OptimizedCanvas
       desktopModelPath={DESKTOP_MODEL_PATH}

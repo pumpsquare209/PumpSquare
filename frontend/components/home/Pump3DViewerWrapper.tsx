@@ -29,7 +29,7 @@ interface Pump3DViewerWrapperProps {
 
 export default function Pump3DViewerWrapper({
   showLabels = true,
-  autoRotateSpeed = 1.2,
+  autoRotateSpeed = 10,
   className = "",
   style,
 }: Pump3DViewerWrapperProps) {

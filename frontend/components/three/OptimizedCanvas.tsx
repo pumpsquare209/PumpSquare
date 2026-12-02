@@ -1,5 +1,7 @@
-import { useRef, useEffect, useState, useCallback } from "react";
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+"use client";
+
+import { useRef, useEffect, useLayoutEffect, useState, useCallback, useMemo } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, Environment } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsType } from "three-stdlib";
@@ -19,29 +21,6 @@ interface OptimizedCanvasProps extends Omit<PumpModelProps, "onLoad" | "onError"
   shadowMapSize?: number;
   className?: string;
   style?: React.CSSProperties;
-}
-
-function AutoRotateController({
-  enabled,
-  rotationSpeed = 0.3,
-  userInteractingRef,
-}: {
-  enabled: boolean;
-  rotationSpeed?: number;
-  userInteractingRef: React.MutableRefObject<boolean>;
-}) {
-  const { camera } = useThree();
-
-  useFrame((_, delta) => {
-    if (!enabled || userInteractingRef.current) return;
-
-    const target = new THREE.Vector3();
-    camera.getWorldDirection(target);
-    camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), rotationSpeed * delta);
-    camera.lookAt(target);
-  });
-
-  return null;
 }
 
 function LoadingFallback() {
@@ -109,14 +88,90 @@ function ErrorFallback({ fallbackImage }: { fallbackImage: string }) {
   );
 }
 
+
+function fitCameraToModel(
+  camera: THREE.PerspectiveCamera,
+  box: THREE.Box3,
+  size: { width: number; height: number },
+  controls: OrbitControlsType | null,
+  defaultCameraPosition: THREE.Vector3,
+  fov: number,
+) {
+  if (!camera.isPerspectiveCamera || box.isEmpty()) return;
+
+  const sphere = box.getBoundingSphere(new THREE.Sphere());
+  const center = sphere.center;
+  const radius = sphere.radius;
+
+  if (!Number.isFinite(radius) || radius <= 0) return;
+
+  const aspect =
+    size.width > 0 && size.height > 0
+      ? size.width / size.height
+      : camera.aspect || 4 / 3;
+
+  camera.aspect = aspect;
+  camera.fov = fov || 35;
+  camera.zoom = 1;
+
+  const verticalHalfFov = THREE.MathUtils.degToRad(
+    camera.fov / 2
+  );
+
+  const horizontalHalfFov = Math.atan(
+    Math.tan(verticalHalfFov) * aspect
+  );
+
+  // Use the smaller FOV so the model fits both axes.
+  const limitingHalfFov = Math.min(
+    verticalHalfFov,
+    horizontalHalfFov
+  );
+
+  // Extra padding keeps the pump visible during 360° rotation.
+  const padding = 0.85;
+
+  const distance =
+    (radius / Math.sin(limitingHalfFov)) * padding;
+
+  const direction = defaultCameraPosition.clone();
+
+  if (direction.lengthSq() === 0) {
+    direction.set(0, 0.1, 1);
+  }
+
+  direction.normalize();
+
+  camera.position
+    .copy(center)
+    .addScaledVector(direction, distance);
+
+  camera.near = 0.01;
+  camera.far = Math.max(100, distance + radius * 10);
+
+  camera.lookAt(center);
+  camera.updateProjectionMatrix();
+
+  if (controls) {
+    controls.target.copy(center);
+    controls.minDistance = distance * 0.4;
+    controls.maxDistance = distance * 3;
+    controls.update();
+    controls.saveState();
+  }
+}
+
+
 function CanvasContent({
-  dpr,
   shadows,
   shadowMapSize,
-  cameraPosition,
   fov,
   environmentPreset,
   modelLoaded,
+  isInViewport,
+  onCameraReady,
+  modelBox,
+  onModelBox,
   modelError,
   prefersReducedMotion,
   userInteractingRef,
@@ -125,15 +180,16 @@ function CanvasContent({
   pumpModelProps,
   onModelLoad,
   onModelError,
-  fallbackImage,
 }: {
-  dpr: number;
   shadows: boolean;
   shadowMapSize: number;
-  cameraPosition: [number, number, number];
   fov: number;
   environmentPreset: EnvironmentPreset;
   modelLoaded: boolean;
+  isInViewport: boolean;
+  onCameraReady: () => void;
+  modelBox: THREE.Box3 | null;
+  onModelBox?: (box: THREE.Box3) => void;
   modelError: Error | null;
   prefersReducedMotion: boolean;
   userInteractingRef: React.MutableRefObject<boolean>;
@@ -142,13 +198,43 @@ function CanvasContent({
   pumpModelProps: Omit<PumpModelProps, "onLoad" | "onError">;
   onModelLoad: () => void;
   onModelError: (error: Error) => void;
-  fallbackImage: string;
 }) {
-  const [shouldRender, setShouldRender] = useState(true);
+   const { camera, size } = useThree();
 
-  useFrame((_, delta) => {
-    if (!shouldRender) return;
-  });
+useLayoutEffect(() => {
+  if (
+    !modelLoaded ||
+    !modelBox ||
+    !controlsRef.current ||
+    !size.width ||
+    !size.height
+  ) {
+    return;
+  }
+
+  if (!(camera instanceof THREE.PerspectiveCamera)) return;
+
+  fitCameraToModel(
+    camera,
+    modelBox,
+    size,
+    controlsRef.current,
+    pumpModelProps.defaultCameraPosition,
+    fov
+  );
+
+  onCameraReady();
+}, [
+  modelLoaded,
+  modelBox,
+  camera,
+  size.width,
+  size.height,
+  fov,
+  pumpModelProps.defaultCameraPosition,
+  controlsRef,
+  onCameraReady,
+]);
 
   return (
     <>
@@ -191,7 +277,8 @@ function CanvasContent({
             enableDamping={true}
             dampingFactor={0.08}
             rotateSpeed={0.8}
-            autoRotate={false}
+            autoRotate={isInViewport && !prefersReducedMotion}
+            autoRotateSpeed={autoRotateSpeed}
             minAzimuthAngle={-Infinity}
             maxAzimuthAngle={Infinity}
             minPolarAngle={0.01}
@@ -203,14 +290,14 @@ function CanvasContent({
               userInteractingRef.current = false;
             }}
           />
-          <AutoRotateController
-            enabled={modelLoaded && !prefersReducedMotion}
-            rotationSpeed={autoRotateSpeed}
-            userInteractingRef={userInteractingRef}
-          />
         </>
       )}
-      <PumpModel {...pumpModelProps} onLoad={onModelLoad} onError={onModelError} />
+      <PumpModel
+        {...pumpModelProps}
+        onLoad={onModelLoad}
+        onError={onModelError}
+        onModelBox={onModelBox}
+      />
     </>
   );
 }
@@ -230,7 +317,20 @@ export function OptimizedCanvas({
 }: OptimizedCanvasProps) {
   const { isClient, tier, dpr, prefersReducedMotion, webglSupported } = useDeviceCapability();
   const [modelLoaded, setModelLoaded] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [canvasKey, setCanvasKey] = useState(0);
+  const onCameraReady = useCallback(() => setCameraReady(true), []);
+  const onModelLoad = useCallback(() => setModelLoaded(true), []);
+  const onModelBox = useCallback((box: THREE.Box3) => {
+    setCameraReady(false);
+    setModelBox(box);
+  }, []);
+  const cameraOptions = useMemo(() => ({
+    position: pumpModelProps.defaultCameraPosition.toArray() as [number, number, number],
+    fov: 35,
+  }), [pumpModelProps.defaultCameraPosition]);
   const [modelError, setModelError] = useState<Error | null>(null);
+  const [modelBox, setModelBox] = useState<THREE.Box3 | null>(null);
   const [isInViewport, setIsInViewport] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<OrbitControlsType | null>(null);
@@ -273,7 +373,10 @@ export function OptimizedCanvas({
 
     const handleContextRestored = () => {
       setModelError(null);
+      setCameraReady(false);
       setModelLoaded(false);
+      setModelBox(null);
+      setCanvasKey((key) => key + 1);
     };
 
     canvas.addEventListener("webglcontextlost", handleContextLost);
@@ -283,7 +386,7 @@ export function OptimizedCanvas({
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       canvas.removeEventListener("webglcontextrestored", handleContextRestored);
     };
-  }, []);
+  }, [isClient, webglSupported, canvasKey]);
 
   if (!isClient) {
     return (
@@ -324,23 +427,20 @@ export function OptimizedCanvas({
   const mobileShadowMapSize = tier === "mobile" ? 1024 : tier === "tablet" ? 1536 : shadowMapSize;
   const mobileDpr = dpr;
 
-  const cameraPosition = [
-    pumpModelProps.defaultCameraPosition.x,
-    pumpModelProps.defaultCameraPosition.y,
-    pumpModelProps.defaultCameraPosition.z,
-  ] as [number, number, number];
-
   return (
     <div
       ref={containerRef}
       className={`relative isolate aspect-[4/3] ${shadows ? "rounded-xl border border-line bg-white shadow-xl shadow-primary/10" : "overflow-hidden"} ${className}`}
       style={{ ...style, maxWidth: "100%" }}
     >
-      {!modelLoaded && !modelError && <LoadingFallback />}
+      {(!modelLoaded || !cameraReady) && !modelError && (
+        <LoadingFallback />
+      )}
       {modelError && <ErrorFallback fallbackImage={fallbackImage} />}
       <Canvas
+        key={canvasKey}
         ref={canvasRef}
-        camera={{ position: cameraPosition, fov: 35 }}
+        camera={cameraOptions}
         gl={{
           antialias: tier !== "mobile",
           alpha: true,
@@ -351,22 +451,23 @@ export function OptimizedCanvas({
         performance={{ min: 0.5 }}
       >
         <CanvasContent
-          dpr={mobileDpr}
           shadows={mobileShadows}
           shadowMapSize={mobileShadowMapSize}
-          cameraPosition={cameraPosition}
           fov={35}
           environmentPreset={environmentPreset}
-          modelLoaded={modelLoaded && isInViewport}
+          modelLoaded={modelLoaded}
+          isInViewport={isInViewport}
+          onCameraReady={onCameraReady}
+          modelBox={modelBox}
+          onModelBox={onModelBox}
           modelError={modelError}
           prefersReducedMotion={prefersReducedMotion}
           userInteractingRef={userInteractingRef}
           controlsRef={controlsRef}
           autoRotateSpeed={autoRotateSpeed}
           pumpModelProps={pumpModelProps as Omit<PumpModelProps, "onLoad" | "onError">}
-          onModelLoad={() => setModelLoaded(true)}
+          onModelLoad={onModelLoad}
           onModelError={setModelError}
-          fallbackImage={fallbackImage}
         />
       </Canvas>
       {showLabels && (

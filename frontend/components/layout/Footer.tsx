@@ -65,12 +65,17 @@ export default function Footer() {
               </li>
               <li className="flex gap-3">
                 <Phone aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-steel" />
-                <a
-                  href={footerContact.phone.href}
-                  className="text-base text-primary-soft transition-colors duration-200 hover:text-accent"
-                >
-                  {footerContact.phone.label}
-                </a>
+                <div className="flex flex-col gap-1.5 leading-[1.7]">
+                  {footerContact.phones.map((phone) => (
+                    <a
+                      key={phone.href}
+                      href={phone.href}
+                      className="whitespace-nowrap text-base text-primary-soft transition-colors duration-200 hover:text-accent"
+                    >
+                      {phone.label}
+                    </a>
+                  ))}
+                </div>
               </li>
               <li className="flex gap-3">
                 <Mail aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-steel" />
