@@ -4,19 +4,19 @@ import { RotateCcw } from "lucide-react";
 import * as THREE from "three";
 import { OptimizedCanvas } from "./OptimizedCanvas";
 
-const DESKTOP_MODEL_PATH = "/models/homelastsection.glb";
-const MOBILE_MODEL_PATH = "/models/homelastsection-mobile-test.glb";
-const FALLBACK_IMAGE = "/images/Industrial_Blue_Pump_Assembly-removebg-preview.png";
+const DESKTOP_MODEL_PATH = "/models/pumpsquare-pump.glb";
+const MOBILE_MODEL_PATH = "/models/pumpsquare-pump-mobile-test.glb";
+const FALLBACK_IMAGE = "/images/pumpsquare-pump-clean.png";
 
-const DEFAULT_CAMERA_POSITION = new THREE.Vector3(4, 1.2, 7);
-const DEFAULT_MODEL_SCALE = 2.2;
+const DEFAULT_CAMERA_POSITION = new THREE.Vector3(0, 0.1, 2.8);
+const DEFAULT_MODEL_SCALE = 2.6;
 
 interface Pump3DViewerProps {
   showLabels?: boolean;
   autoRotateSpeed?: number;
 }
 
-export default function Pump3DViewer({ showLabels = true, autoRotateSpeed = -15.0 }: Pump3DViewerProps) {
+export default function Pump3DViewer({ showLabels = true, autoRotateSpeed = 10 }: Pump3DViewerProps) {
   return (
     <OptimizedCanvas
       desktopModelPath={DESKTOP_MODEL_PATH}
@@ -31,8 +31,8 @@ export default function Pump3DViewer({ showLabels = true, autoRotateSpeed = -15.
       showLabels={showLabels}
       labelTop={
         <div className="flex items-center gap-2">
-          <span className="w-6 h-0.5 rounded bg-accent" />
-          <span className="text-xs font-bold tracking-wider uppercase text-primary">
+          <span className="w-6 h-0.5 rounded bg-accent" style={{ backgroundColor: "#f5a623" }} />
+          <span className="text-xs font-bold tracking-wider uppercase text-accent">
             INTERACTIVE 3D SHOWCASE
           </span>
         </div>

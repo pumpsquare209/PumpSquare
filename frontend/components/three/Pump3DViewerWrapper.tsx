@@ -18,7 +18,7 @@ const Pump3DViewerDynamic = dynamic(
   }
 );
 
-export default function Pump3DViewerWrapper({ showLabels = true, autoRotateSpeed = 1.2 }: { showLabels?: boolean; autoRotateSpeed?: number }) {
+export default function Pump3DViewerWrapper({ showLabels = true, autoRotateSpeed = 10 }: { showLabels?: boolean; autoRotateSpeed?: number }) {
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
