@@ -22,10 +22,11 @@ const message =
   "Hello Pumpsquare Team, I visited your website and would like to know more about your pumps and products. Could you please assist me?";
 
 export default function FloatingContactButtons() {
-  const phone = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
-  const whatsappUrl = phone
-    ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
-    : null;
+  const phone =
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "918104096495";
+  const normalizedPhone = phone.replace(/[^0-9]/g, "");
+  const whatsappUrl =
+    `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(message)}`;
 
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isChatMinimized, setIsChatMinimized] = useState(false);
@@ -64,13 +65,6 @@ export default function FloatingContactButtons() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isChatOpen, handleClose]);
 
-  const handleWhatsAppClick = (e: React.MouseEvent) => {
-    if (!whatsappUrl) {
-      e.preventDefault();
-      console.warn("WhatsApp number not configured. Set NEXT_PUBLIC_WHATSAPP_NUMBER environment variable.");
-    }
-  };
-
   const showFloatingButtons = !isChatOpen && !isChatMinimized;
 
   return (
@@ -84,33 +78,18 @@ export default function FloatingContactButtons() {
               isMinimized={isChatMinimized}
               unreadCount={unreadCount}
             />
-            {whatsappUrl ? (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Chat with Pumpsquare on WhatsApp"
-                className={cn(
-                  "w-14 h-14 sm:w-16 sm:h-16 rounded-full shadow-[0_8px_30px_rgba(37,211,102,0.4)] transition-all duration-300 flex items-center justify-center",
-                  "bg-[#25D366] text-white hover:bg-[#1EB85A] hover:shadow-[0_12px_40px_rgba(37,211,102,0.5)] hover:scale-105"
-                )}
-              >
-                {whatsappIcon}
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={handleWhatsAppClick}
-                aria-label="Chat with Pumpsquare on WhatsApp (not configured)"
-                className={cn(
-                  "w-14 h-14 sm:w-16 sm:h-16 rounded-full shadow-[0_8px_30px_rgba(37,211,102,0.4)] transition-all duration-300 flex items-center justify-center",
-                  "bg-[#25D366] text-white opacity-60 cursor-not-allowed hover:scale-100"
-                )}
-              >
-                {whatsappIcon}
-                <span className="sr-only">WhatsApp number not configured</span>
-              </button>
-            )}
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat with Pumpsquare on WhatsApp"
+              className={cn(
+                "w-14 h-14 sm:w-16 sm:h-16 rounded-full shadow-[0_8px_30px_rgba(37,211,102,0.4)] transition-all duration-300 flex items-center justify-center",
+                "bg-[#25D366] text-white hover:bg-[#1EB85A] hover:shadow-[0_12px_40px_rgba(37,211,102,0.5)] hover:scale-105"
+              )}
+            >
+              {whatsappIcon}
+            </a>
           </>
         )}
       </div>
