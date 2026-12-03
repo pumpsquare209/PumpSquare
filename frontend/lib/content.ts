@@ -79,7 +79,7 @@ export const stats = [
   { value: 15, label: "Years of experience" },
   { value: 9, label: "Type of pumps products we manufacture" },
   { value: 4000, label: "Orders executed till date" },
-  { value: 8500, label: "Pumps produced till date" },
+  { value: 8500, label: "Pumps sold till date" },
 ] as const;
 
 export const whoWeAre =
