@@ -5,7 +5,7 @@ import AboutPreview from "@/components/home/AboutPreview";
 import ProductCategories from "@/components/home/ProductCategories";
 import TopProducts from "@/components/home/TopProducts";
 import IndustriesSection from "@/components/home/IndustriesSection";
-import EquipmentSection from "@/components/home/EquipmentSection";
+import CustomersSection from "@/components/home/CustomersSection";
 
 export default function Home() {
   return (
@@ -18,7 +18,7 @@ export default function Home() {
         <TopProducts />
       </Suspense>
       <IndustriesSection />
-      <EquipmentSection />
+      <CustomersSection />
     </>
   );
 }
