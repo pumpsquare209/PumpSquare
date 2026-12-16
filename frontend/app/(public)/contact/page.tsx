@@ -1,7 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ArrowUpRight, ClipboardList, MessagesSquare, Settings2 } from "lucide-react";
-import PageHero from "@/components/ui/PageHero";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowUpRight,
+  ClipboardList,
+  FileText,
+  Headset,
+  MessagesSquare,
+  Settings2,
+} from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import ContactInformation from "@/components/contact/ContactInformation";
 import ContactForm from "@/components/contact/ContactForm";
@@ -32,6 +40,12 @@ const PROCESS_STEPS = [
   },
 ] as const;
 
+const HERO_FEATURES = [
+  { icon: Headset, label: "Get Expert Advice" },
+  { icon: Settings2, label: "Discuss Your Requirements" },
+  { icon: FileText, label: "Receive a Custom Quotation" },
+] as const;
+
 async function ContactFormLoader() {
   const products: ProductSummary[] = (await getPublishedCatalogue()).map(({ slug, name }) => ({
     slug,
@@ -52,21 +66,116 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <PageHero
-        title="Contact Us"
-        description="Tell us about your pump requirement — our team at Vithal Udyog Nagar will get back to you."
-        breadcrumb={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
-        backgroundImage="/images/Blueprints and Precision in the Factory Office.png"
-        imageAlt="Engineering blueprints and precision machined components in a factory office"
-        imagePosition="object-[45%_58%] lg:object-[36%_center]"
-        imageClassName="scale-[0.62] md:scale-[0.8] lg:scale-100"
-        imageOverlay={{
-          desktop:
-            "linear-gradient(90deg,rgba(0,59,92,0.90)_0%,rgba(0,59,92,0.72)_45%,rgba(0,59,92,0.20)_100%)",
-          mobile:
-            "linear-gradient(160deg,rgba(0,59,92,0.92)_0%,rgba(0,59,92,0.82)_55%,rgba(0,59,92,0.55)_100%)",
-        }}
-      />
+      <section
+        aria-labelledby="contact-hero-heading"
+        className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#FFFFFF_0%,#F4F9FF_55%,#EAF3FB_100%)]"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute -left-24 top-24 h-64 w-64 rounded-full bg-primary-soft/60 blur-3xl" />
+          <div className="absolute right-[38%] top-10 h-40 w-40 rounded-full bg-accent/10 blur-2xl" />
+        </div>
+
+        <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-4 pb-10 pt-32 sm:px-6 sm:pb-12 sm:pt-36 lg:min-h-[480px] lg:grid-cols-[1.1fr_0.9fr] lg:gap-6 lg:px-8 lg:pb-10 lg:pt-28">
+          <div className="max-w-2xl">
+            <nav aria-label="Breadcrumb">
+              <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                <li className="flex items-center gap-2">
+                  <Link href="/" className="text-primary transition-colors hover:text-primary-dark">
+                    Home
+                  </Link>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span aria-hidden="true" className="text-accent-dark">
+                    /
+                  </span>
+                  <span className="font-semibold text-primary-deep" aria-current="page">
+                    Contact Us
+                  </span>
+                </li>
+              </ol>
+            </nav>
+
+            <span
+              aria-hidden="true"
+              className="mt-8 block h-1 w-16 rounded-full bg-accent"
+            />
+            <h1
+              id="contact-hero-heading"
+              className="mt-5 font-display text-4xl font-bold tracking-tight text-primary-deep sm:text-5xl lg:text-[3.5rem]"
+            >
+              Contact Us
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+              Connect with our engineering team for product enquiries, technical
+              guidance and tailored pumping solutions.
+            </p>
+
+            <div className="mt-9 grid gap-4 sm:grid-cols-3 sm:gap-0">
+              {HERO_FEATURES.map((feature, index) => (
+                <div
+                  key={feature.label}
+                  className={[
+                    "flex items-start gap-3 sm:pr-5",
+                    index > 0 ? "sm:border-l sm:border-line sm:pl-5" : "",
+                  ].join(" ")}
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary ring-1 ring-primary/10">
+                    <feature.icon aria-hidden="true" className="size-5" />
+                  </span>
+                  <span className="pt-0.5 text-sm font-semibold leading-snug text-primary-deep">
+                    {feature.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative mx-auto flex w-full max-w-[34rem] items-end justify-center lg:max-w-none lg:justify-end">
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-[4%] bottom-[6%] top-[8%] sm:inset-x-[8%] lg:inset-x-0 lg:bottom-[4%] lg:left-[8%] lg:right-0 lg:top-[6%]"
+            >
+              <svg
+                className="h-full w-full drop-shadow-[0_18px_40px_rgba(0,59,92,0.18)]"
+                viewBox="0 0 520 420"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M88 52C150 8 286 -10 392 34C468 66 512 138 498 228C482 332 398 398 286 408C170 418 62 372 34 272C10 186 28 96 88 52Z"
+                  fill="#003B5C"
+                />
+                <path
+                  d="M108 68C168 28 292 14 384 56C452 88 486 150 472 228C456 318 382 372 286 380C184 388 90 346 66 260C44 184 58 104 108 68Z"
+                  fill="none"
+                  stroke="#FFD100"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M410 74L452 52"
+                  stroke="#8BB8EE"
+                  strokeOpacity="0.45"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+                <circle cx="456" cy="48" r="4" fill="#FFD100" />
+              </svg>
+            </div>
+
+            <div className="relative z-10 w-full px-4 pb-2 pt-6 sm:px-8 lg:px-0 lg:pb-0 lg:pt-4">
+              <Image
+                src="/images/Industrial_Blue_Pump_Assembly-removebg-preview.png"
+                alt="Pumpsquare industrial blue pump assembly"
+                width={900}
+                height={900}
+                priority
+                sizes="(min-width: 1024px) 42vw, (min-width: 640px) 70vw, 92vw"
+                className="mx-auto h-auto w-full max-w-[30rem] object-contain drop-shadow-[0_24px_28px_rgba(0,30,50,0.28)] lg:max-w-[34rem]"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section aria-label="Contact details and enquiry form" className="bg-surface py-20 sm:py-24">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">

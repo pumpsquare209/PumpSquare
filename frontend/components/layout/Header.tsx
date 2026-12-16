@@ -32,7 +32,6 @@ export default function Header({ categories }: { categories: PublicCategory[] })
     path === "/" ||
     path === "/about" ||
     path === "/industries" ||
-    path === "/contact" ||
     path === "/products" ||
     path.startsWith("/products/");
   const transparent = hasOverlayHero && !scrolled;
