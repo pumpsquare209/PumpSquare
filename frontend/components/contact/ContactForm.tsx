@@ -36,6 +36,7 @@ const PRODUCT_OPTIONS = [
 ] as const;
 
 const NO_PRODUCT = PRODUCT_OPTIONS[0];
+const PHONE_PATTERN = /^(?=(?:\D*\d){7,15}\D*$)\+?[0-9][0-9\s().-]*$/;
 
 type FormState = {
   firstName: string;
@@ -79,7 +80,9 @@ function validate(values: FormState) {
     errors.email = "Please enter a valid email address.";
   }
 
-  if (values.phone.trim() && !/^[+\d][\d\s()-]{6,}$/.test(values.phone.trim())) {
+  if (!values.phone.trim()) {
+    errors.phone = "Phone number is required.";
+  } else if (!PHONE_PATTERN.test(values.phone.trim())) {
     errors.phone = "Please enter a valid phone number.";
   }
 
@@ -233,12 +236,13 @@ export default function ContactForm({ products }: { products: ProductSummary[] }
         />
         <Field
           id="phone"
-          label="Phone"
+          label="Phone Number"
           type="tel"
           value={values.phone}
           error={errors.phone}
           onChange={(value) => update("phone", value)}
           autoComplete="tel"
+          required
         />
 
         <SelectField

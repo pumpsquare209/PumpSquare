@@ -6,6 +6,7 @@ const CONTACT_PHONE = "+91 80000 78677";
 const BRAND_NAVY = "#003B5C";
 const BRAND_YELLOW = "#FFD100";
 const DELIVERY_TTL_MS = 30 * 60 * 1000;
+const PHONE_PATTERN = /^(?=(?:\D*\d){7,15}\D*$)\+?[0-9][0-9\s().-]*$/;
 
 const deliveryStates = new Map();
 const deliveryLocks = new Map();
@@ -163,7 +164,7 @@ function fingerprint(enquiry) {
 export function validateContactPayload(payload) {
   if (isNonEmptyString(payload.website)) return { ok: false, code: "SPAM", fields: [] };
 
-  const missing = ["firstName", "lastName", "email", "enquiryType", "message"].filter((field) => !isNonEmptyString(payload[field]));
+  const missing = ["firstName", "lastName", "email", "phone", "enquiryType", "message"].filter((field) => !isNonEmptyString(payload[field]));
   if (missing.length) return { ok: false, code: "VALIDATION", message: "Missing required fields.", fields: missing };
 
   const email = clean(payload.email, 254);
@@ -181,7 +182,7 @@ export function validateContactPayload(payload) {
     submittedAt: new Date(),
   };
 
-  if (enquiry.phone && !/^[+\d][\d\s()-]{6,}$/.test(enquiry.phone)) return { ok: false, code: "VALIDATION", message: "Please enter a valid phone number.", fields: ["phone"] };
+  if (!PHONE_PATTERN.test(enquiry.phone)) return { ok: false, code: "VALIDATION", message: "Please enter a valid phone number.", fields: ["phone"] };
   if ([enquiry.firstName, enquiry.lastName, enquiry.product, enquiry.subject].some(hasHeaderInjection)) return { ok: false, code: "VALIDATION", message: "Invalid form data.", fields: [] };
   return { ok: true, enquiry };
 }
