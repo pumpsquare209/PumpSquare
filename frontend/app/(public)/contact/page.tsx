@@ -259,7 +259,7 @@ export default function ContactPage() {
                   Vithal Udyog Nagar &ndash; 388121, Gujarat, India
                 </h3>
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=Vithal+Udyog+Nagar%2C+GIDC+Estate%2C+Anand%2C+Gujarat+388121%2C+India"
+                  href="https://www.google.com/maps/place/Pumpsquare+Systems+LLP/@22.5268925,72.9178051,16.76z/data=!4m12!1m5!3m4!2zMjLCsDMxJzU1LjciTiA3MsKwNTUnMTEuMyJF!8m2!3d22.5321503!4d72.9198178!3m5!1s0x395e4deb1ce8ebdb:0xadab8708d1c8ea07!8m2!3d22.5265986!4d72.9192599!16s%2Fg%2F12q4t9y3q?hl=en-US&entry=ttu&g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-accent"
@@ -270,7 +270,7 @@ export default function ContactPage() {
               </div>
               <iframe
                 title="Map showing Pumpsquare Systems LLP, Vithal Udyog Nagar, Gujarat"
-                src="https://www.google.com/maps?q=Vithal%20Udyog%20Nagar%2C%20GIDC%20Estate%2C%20Anand%2C%20Gujarat%20388121%2C%20India&output=embed"
+                src="https://www.google.com/maps?q=22.5265986,72.9192599&output=embed"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 className="h-[380px] w-full border-0 sm:h-[440px]"

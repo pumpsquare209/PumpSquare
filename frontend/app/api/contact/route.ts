@@ -68,7 +68,8 @@ export async function POST(request: Request) {
     phone: isNonEmptyString(payload.phone) ? payload.phone.trim() : "",
     enquiryType: String(payload.enquiryType).trim(),
     product:
-      isNonEmptyString(payload.product) && payload.product.trim() !== "Not sure yet"
+      isNonEmptyString(payload.product) &&
+      !["Not sure yet", "Not Sure Yet"].includes(payload.product.trim())
         ? payload.product.trim()
         : "",
     subject: isNonEmptyString(payload.subject) ? payload.subject.trim() : "",

@@ -23,7 +23,7 @@ const message =
 
 export default function FloatingContactButtons() {
   const phone =
-    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "918104096495";
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "918000078677";
   const normalizedPhone = phone.replace(/[^0-9]/g, "");
   const whatsappUrl =
     `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(message)}`;

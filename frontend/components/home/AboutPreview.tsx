@@ -7,7 +7,7 @@ import { whoWeAre } from "@/lib/content";
 
 export default function AboutPreview() {
   return (
-    <section aria-label="Who We Are" className="bg-white py-10 sm:py-12">
+    <section aria-label="Who We Are" className="bg-white py-4 sm:py-6 lg:py-8">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
         <Reveal>
           <SectionHeading

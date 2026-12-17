@@ -43,7 +43,7 @@ export default function Logo({ tone = "dark", className }: LogoProps) {
         </span>
         <span
           className={cn(
-            "mt-1.5 text-[10px] font-semibold uppercase leading-none tracking-[0.55em]",
+            "mt-1.5 text-[12px] font-semibold uppercase leading-none tracking-[0.55em]",
             isDark ? "text-muted" : "text-white/80",
           )}
         >

@@ -22,7 +22,20 @@ const ENQUIRY_TYPES = [
   "Other",
 ] as const;
 
-const NO_PRODUCT = "Not sure yet";
+const PRODUCT_OPTIONS = [
+  "Not Sure Yet",
+  "Twin Screw Pumps",
+  "Triple Screw Pumps",
+  "External Gear Pumps",
+  "Internal Gear Pumps",
+  "Internal Lobe Pumps (Trochoidal Gear Pumps)",
+  "External Lobe Pumps",
+  "Progressive Cavity Pumps",
+  "Shuttle Block Pumps",
+  "SEIM Pump & Products",
+] as const;
+
+const NO_PRODUCT = PRODUCT_OPTIONS[0];
 
 type FormState = {
   firstName: string;
@@ -86,7 +99,9 @@ const inputClasses = (hasError: boolean) =>
 export default function ContactForm({ products }: { products: ProductSummary[] }) {
   const searchParams = useSearchParams();
   const requestedProduct = products.find(
-    (product) => product.slug === searchParams.get("product"),
+    (product) =>
+      product.slug === searchParams.get("product") &&
+      PRODUCT_OPTIONS.includes(product.name as (typeof PRODUCT_OPTIONS)[number]),
   );
 
   const [values, setValues] = useState<FormState>(() =>
@@ -247,13 +262,11 @@ export default function ContactForm({ products }: { products: ProductSummary[] }
           value={values.product}
           onChange={(value) => update("product", value)}
         >
-          <option value={NO_PRODUCT}>{NO_PRODUCT}</option>
-          {products.map((product) => (
-            <option key={product.slug} value={product.name}>
-              {product.name}
+          {PRODUCT_OPTIONS.map((product) => (
+            <option key={product} value={product}>
+              {product}
             </option>
           ))}
-          <option value="Other">Other</option>
         </SelectField>
 
         <div className="sm:col-span-2">

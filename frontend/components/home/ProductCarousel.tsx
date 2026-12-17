@@ -124,7 +124,7 @@ export default function ProductCarousel({ products }: { products: ProductSummary
   const duplicatedProducts = [...products, ...products, ...products, ...products];
 
   return (
-    <section aria-label="Top Products" className="bg-white py-20 sm:py-24">
+    <section aria-label="Top Products" className="bg-white py-4 sm:py-6 lg:py-8">
       <div className="mx-auto w-full max-w-[1450px] px-4 sm:px-6 lg:px-8">
         {/* Centered heading group */}
         <div className="max-w-3xl mx-auto">

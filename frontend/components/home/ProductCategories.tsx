@@ -11,7 +11,7 @@ export default function ProductCategories() {
     <section
       id="products"
       aria-label="Our Products"
-      className="bg-surface py-20 sm:py-24"
+      className="bg-surface py-4 sm:py-6 lg:py-8"
     >
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>

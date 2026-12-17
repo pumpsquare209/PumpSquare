@@ -55,13 +55,18 @@ export default function Footer() {
             <ul className="space-y-5 text-base">
               <li className="flex gap-3">
                 <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-steel" />
-                <span className="leading-[1.7]">
+                <a
+                  href="https://maps.app.goo.gl/btUQ8E67BazCkU8f9"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block cursor-pointer text-base leading-[1.7] text-primary-soft transition-colors duration-200 hover:text-accent"
+                >
                   {footerContact.addressLines.map((line) => (
                     <span key={line} className="block">
                       {line}
                     </span>
                   ))}
-                </span>
+                </a>
               </li>
               <li className="flex gap-3">
                 <Phone aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-steel" />

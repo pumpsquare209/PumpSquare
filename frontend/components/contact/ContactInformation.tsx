@@ -101,10 +101,10 @@ export default function ContactInformation() {
           <p className="mt-2 text-sm leading-relaxed text-primary-deep">
             Call{" "}
             <a
-              href={contact.phones[0].href}
+              href="tel:+918000078677"
               className="font-semibold underline underline-offset-4 hover:text-primary"
             >
-              {contact.phones[0].label}
+              +91 80000 78677
             </a>{" "}
             to discuss your requirement with our team.
           </p>
