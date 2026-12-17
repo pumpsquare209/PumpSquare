@@ -10,6 +10,7 @@ import healthRoutes from "./routes/health.routes.js";
 import chatRoutes from "./routes/chat.routes.js";
 import publicRoutes from "./routes/public.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import contactRoutes from "./routes/contact.routes.js";
 
 const app = express();
 
@@ -63,6 +64,7 @@ app.use(generalRateLimiter);
 app.use("/api", healthRoutes);
 app.use("/api", chatRoutes);
 app.use("/api", publicRoutes);
+app.use("/api", contactRoutes);
 app.use("/api/admin", adminRoutes);
 
 app.use(notFoundHandler);

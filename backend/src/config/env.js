@@ -13,6 +13,14 @@ const envSchema = z.object({
   SUPABASE_ANON_KEY: z.string().min(10),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(10),
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_SECURE: z.string().optional(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
+  CONTACT_EMAIL: z.string().optional(),
+  CONTACT_BCC: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

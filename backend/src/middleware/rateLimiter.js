@@ -25,3 +25,16 @@ export const generalRateLimiter = rateLimit({
   legacyHeaders: false,
   keyGenerator: (req) => req.ip,
 });
+
+export const contactRateLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  max: 5,
+  message: {
+    ok: false,
+    code: "RATE_LIMITED",
+    message: "Too many enquiries. Please try again later.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.ip,
+});

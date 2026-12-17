@@ -145,7 +145,8 @@ export default function ContactForm({ products }: { products: ProductSummary[] }
     setStatus({ type: "idle" });
 
     try {
-      const response = await fetch("/api/contact", {
+      const backendApiUrl = (process.env.NEXT_PUBLIC_CHAT_API_URL || "/api").replace(/\/$/, "");
+      const response = await fetch(`${backendApiUrl}/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
@@ -348,7 +349,7 @@ export default function ContactForm({ products }: { products: ProductSummary[] }
           className="mt-6 flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
         >
           <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          Thanks for contacting us! We will get back to you soon!
+        Thank you for your enquiry! Our team has received your requirements and will get back to you shortly.
         </p>
       ) : null}
 
@@ -363,7 +364,7 @@ export default function ContactForm({ products }: { products: ProductSummary[] }
         ) : (
           <Send aria-hidden="true" className="size-4" />
         )}
-        {submitting ? "Sending..." : "Send My Enquiry"}
+        {submitting ? "Sending Enquiry..." : "Send My Enquiry"}
       </button>
     </form>
   );

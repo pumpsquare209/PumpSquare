@@ -115,18 +115,11 @@ built in Phase 2.
 
 ## Connecting the contact form
 
-The form is fully built and validated (client + server), but **email delivery is
-not configured** — the API route responds with `code: "NOT_CONFIGURED"` and the
-UI tells visitors to email `info@pumpsquare.com` directly. Nothing is faked.
-
-To enable real submissions, edit `app/api/contact/route.ts` and integrate an
-email provider with the already-validated payload (`firstName`, `lastName`,
-`email`, `phone`, `subject`, `message`), e.g.:
-
-1. Store an API key in an environment variable (`.env.local`, never committed),
-2. Send the email server-side (Resend, SMTP/`nodemailer`, or similar),
-3. Return `{ ok: true }` on success and `{ ok: false, code: "SEND_FAILED" }` on
-   failure — the form already handles both responses.
+The form posts to the existing Express backend at
+`NEXT_PUBLIC_CHAT_API_URL/contact`. Email delivery, validation, rate limiting,
+SMTP credentials and templates are server-only in `backend/`. Configure the
+SMTP variables in `backend/.env` using `backend/.env.example` as the template;
+never put them in frontend environment variables.
 
 ## SEO & accessibility
 
